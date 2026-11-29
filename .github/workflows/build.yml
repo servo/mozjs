@@ -81,9 +81,16 @@ jobs:
       fail-fast: false
       matrix:
         features: ["debugmozjs", ""]
+        # Empty means the latest version that mozjs-sys accepts.
+        icu_capi: [""]
         platform:
           - { target: aarch64-unknown-linux-gnu, image: ubuntu-22.04-arm }
           - { target: x86_64-unknown-linux-gnu, image: ubuntu-22.04 }
+        include:
+          # Also test the oldest ICU4X version that mozjs-sys accepts.
+          - features: ""
+            icu_capi: "2.1.2"
+            platform: { target: x86_64-unknown-linux-gnu, image: ubuntu-22.04 }
     runs-on: ${{ matrix.platform.image }}
     steps:
       - uses: actions/checkout@v6
@@ -107,6 +114,9 @@ jobs:
         run: echo "LIBCLANG_PATH=${LLVM_PATH}/lib" >> $GITHUB_ENV
       - name: Run sccache-cache
         uses: mozilla-actions/sccache-action@v0.0.9
+      - name: Pin ICU4X
+        if: ${{ matrix.icu_capi }}
+        run: cargo +${{ steps.toolchain.outputs.name }} update -p icu_capi --precise ${{ matrix.icu_capi }}
       - name: Build
         # doc tests on mozjs_sys fail because they include stuff from SpiderMonkey
         env:
@@ -125,7 +135,7 @@ jobs:
           git diff --staged --no-ext-diff --exit-code
 
       - name: Upload artifact
-        if: ${{ env.NEW_RUST_CHECK == 'false' }}
+        if: ${{ env.NEW_RUST_CHECK == 'false' && !matrix.icu_capi }}
         uses: actions/upload-artifact@v7
         with:
           path: ./target/libmozjs-${{matrix.platform.target }}${{ matrix.features && '-debugmozjs-O3' || '' }}.tar.gz

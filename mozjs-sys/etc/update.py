@@ -177,6 +177,10 @@ def extract_tarball(tarball, commit):
                     '[dev-dependencies.atoi]\nversion = "2.1.1"',
                     '[dev-dependencies.atoi]\nversion = "2.0.0"',
                 )
+                # `~` would pin the ICU4X minor version for every crate that depends on mozjs
+                cargo_toml_contents = cargo_toml_contents.replace(
+                    'version = "~', 'version = "'
+                )
 
             if crate_name == "icu_normalizer":
                 # SpiderMonkey never enables the optional icu_properties dependency, but Cargo
