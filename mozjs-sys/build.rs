@@ -887,6 +887,9 @@ impl BuildTarget {
                 "mozilla::ProfilerStringView",
                 "mozilla::ProfilerString8View",
                 "mozilla::ProfilerString16View",
+                // Only used behind pointers. bindgen loses the alignas(8) of its
+                // Atomic<uint64_t> members on i686 Linux, failing the layout test.
+                "mozilla::ProfileChunkedBuffer",
             ],
             BuildTarget::JSGlue => &[
                 "JS::.*",
@@ -995,6 +998,7 @@ impl BuildTarget {
                 ("root::JS", "pub type Heap<T> = crate::jsgc::Heap<T>;"),
                 ("root::JS", "pub type Rooted<T> = crate::jsgc::Rooted<T>;"),
                 ("root::JS", "pub type StackGCVector<T, AllocPolicy> = crate::jsgc::StackGCVector<T, AllocPolicy>;"),
+                ("root::mozilla", "pub enum ProfileChunkedBuffer {}"),
             ],
             BuildTarget::JSGlue => &[
                 ("root", "pub(crate) use crate::jsapi::*;"),
