@@ -969,6 +969,7 @@ impl BuildTarget {
                 "mozilla::baseprofiler::BaseProfilerProcessId",
                 "mozilla::baseprofiler::BaseProfilerThreadId",
                 "mozilla::MarkerThreadId",
+                "mozilla::ProfileChunkedBuffer",
             ],
             BuildTarget::JSGlue => &[
                 "JS::Auto.*Impl",
