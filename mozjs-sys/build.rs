@@ -1025,15 +1025,22 @@ mod archive {
 
     // Get cargo target directory. There's no env variable for build script yet.
     // See https://github.com/rust-lang/cargo/issues/9661 for more info.
+    //
+    // `<target-dir>/[<triple>/]<profile>/build/<pkg>-<hash>/out`, or
+    // `<target-dir>/[<triple>/]<profile>/build/<pkg>/<hash>/out` with the new build-dir layout.
+    // See https://github.com/rust-lang/cargo/issues/15010.
     fn get_cargo_target_dir(build_dir: &Path) -> Option<&Path> {
+        let profile_dir = build_dir
+            .ancestors()
+            .skip(2)
+            .find(|dir| dir.file_name() == Some("build".as_ref()))?
+            .parent()?;
         let skip_triple = env::var_os("TARGET").unwrap() == env::var_os("HOST").unwrap();
-        let skip_parent_dirs = if skip_triple { 5 } else { 6 };
-        let mut current = build_dir;
-        for _ in 0..skip_parent_dirs {
-            current = current.parent()?;
+        if skip_triple {
+            profile_dir.parent()
+        } else {
+            profile_dir.parent()?.parent()
         }
-
-        Some(current)
     }
 
     /// Compress spidermonkey build into a tarball with necessary static binaries and bindgen wrappers.
