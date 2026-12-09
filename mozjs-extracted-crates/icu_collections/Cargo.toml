@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.83"
 name = "mozjs_icu_collections"
-version = "153.8.0"
+version = "153.9.0"
 authors = ["The ICU4X Project Developers"]
 build = false
 include = [
@@ -107,13 +107,13 @@ optional = true
 default-features = false
 
 [dependencies.utf16_iter]
-version = "=153.8.0"
+version = "=153.9.0"
 package = "mozjs_utf16_iter"
 path = "../utf16_iter"
 default-features = false
 
 [dependencies.utf8_iter]
-version = "=153.8.0"
+version = "=153.9.0"
 package = "mozjs_utf8_iter"
 path = "../utf8_iter"
 default-features = false
