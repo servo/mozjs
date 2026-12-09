@@ -1537,8 +1537,6 @@ dependencies = [
 [[package]]
 name = "cssparser"
 version = "0.37.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c9cdaae01d5ed7882b04d795e7f752f46ff52d2fa3b50a20d28c464510bba98"
 dependencies = [
  "cssparser-macros",
  "dtoa-short",
@@ -1618,7 +1616,7 @@ dependencies = [
 [[package]]
 name = "cubeb-pulse"
 version = "0.5.0"
-source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0#18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0"
+source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=ff41e87c88204b69921968795d658efd59793fff#ff41e87c88204b69921968795d658efd59793fff"
 dependencies = [
  "cubeb-backend",
  "pulse",
@@ -4829,9 +4827,9 @@ checksum = "05015102dad0f7d61691ca347e9d9d9006685a64aefb3d79eecf62665de2153d"
 
 [[package]]
 name = "mio"
-version = "1.2.0"
+version = "1.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50b7e5b27aa02a74bac8c3f23f448f8d87ff11f92d3aac1a6ed369ee08cc56c1"
+checksum = "1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee"
 dependencies = [
  "libc",
  "log",
@@ -6485,7 +6483,7 @@ dependencies = [
 [[package]]
 name = "pulse"
 version = "0.3.0"
-source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0#18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0"
+source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=ff41e87c88204b69921968795d658efd59793fff#ff41e87c88204b69921968795d658efd59793fff"
 dependencies = [
  "bitflags 2.10.0",
  "pulse-ffi",
@@ -6494,7 +6492,7 @@ dependencies = [
 [[package]]
 name = "pulse-ffi"
 version = "0.1.0"
-source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0#18bcb4ecbdd6c812e1a422f5ab45d3d0e0e92be0"
+source = "git+https://github.com/mozilla/cubeb-pulse-rs?rev=ff41e87c88204b69921968795d658efd59793fff#ff41e87c88204b69921968795d658efd59793fff"
 dependencies = [
  "libc",
 ]
