@@ -1105,6 +1105,7 @@ pub struct ErrorInfo {
     pub filename: String,
     pub line: u32,
     pub col: u32,
+    pub muted_errors: bool,
 }
 
 /// Append a C string of `len` bytes into a Rust String pointed to by target
@@ -1134,6 +1135,7 @@ pub fn error_info_from_exception_stack(
 
     let mut line = 0;
     let mut col = 0;
+    let mut muted_errors = false;
 
     unsafe {
         if !wrappers2::PendingExceptionStackInfo(
@@ -1143,6 +1145,7 @@ pub fn error_info_from_exception_stack(
             &raw mut filename as *mut c_void,
             &mut line,
             &mut col,
+            &mut muted_errors,
             rval,
         ) {
             return None;
@@ -1154,6 +1157,7 @@ pub fn error_info_from_exception_stack(
         filename,
         line,
         col,
+        muted_errors,
     })
 }
 

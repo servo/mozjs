@@ -1308,7 +1308,7 @@ bool DescribeScriptedCaller(JSContext* cx, StringCallback callback,
 
 bool PendingExceptionStackInfo(JSContext* cx, StringCallback callback,
                                void* message_target, void* filename_target,
-                               uint32_t* line, uint32_t* col,
+                               uint32_t* line, uint32_t* col, bool* mutedErrors,
                                JS::MutableHandleValue dest) {
   JS::ExceptionStack stack(cx);
   JS::ErrorReportBuilder builder(cx);
@@ -1334,6 +1334,7 @@ bool PendingExceptionStackInfo(JSContext* cx, StringCallback callback,
 
     *line = aReport->lineno;
     *col = aReport->column.oneOriginValue();
+    *mutedErrors = aReport->isMuted;
     dest.set(stack.exception());
 
     return true;
