@@ -8,7 +8,9 @@ use mozjs::glue::{CreateJSExternalStringCallbacks, JSExternalStringCallbacksTrap
 use mozjs::jsapi::OnNewGlobalHookOption;
 use mozjs::realm::AutoRealm;
 use mozjs::rooted;
-use mozjs::rust::wrappers2::{JS_NewExternalStringLatin1, JS_NewGlobalObject};
+use mozjs::rust::wrappers2::{
+    JS_NewExternalStringLatin1, JS_NewExternalUCString, JS_NewGlobalObject,
+};
 use mozjs::rust::{JSEngine, RealmOptions, Runtime, SIMPLE_GLOBAL_CLASS};
 use std::ffi::c_void;
 use std::ptr::NonNull;
@@ -82,6 +84,52 @@ fn external_string(c: &mut Criterion) {
     // the first high byte shows up (which forces the slow path).
     let ascii_with_high = b"test latin-1 \xD6\xC0\xFF";
     bench_str_repetition(&mut group, &mut realm, "ascii with high", ascii_with_high);
+    group.finish();
+
+    let mut group = c.benchmark_group("UTF-16 conversion");
+
+    // One character above U+00FF is enough to make a JS string two-byte.
+    let ascii_with_dash: Vec<u16> = "test utf-16 str\u{2014}".encode_utf16().collect();
+    bench_utf16_repetition(&mut group, &mut realm, "ascii with dash", &ascii_with_dash);
+    let cyrillic: Vec<u16> = "тестовая строка ".encode_utf16().collect();
+    bench_utf16_repetition(&mut group, &mut realm, "cyrillic", &cyrillic);
+    group.finish();
+}
+
+fn bench_utf16_repetition(
+    group: &mut BenchmarkGroup<WallTime>,
+    context: &mut JSContext,
+    variant_name: &str,
+    utf16str_16_units: &[u16],
+) {
+    assert_eq!(utf16str_16_units.len(), 16);
+    for repetitions in [1, 4, 16, 64, 256, 1024, 4096].iter() {
+        let str_len = repetitions * utf16str_16_units.len();
+        let utf16_boxed = utf16str_16_units.repeat(*repetitions).into_boxed_slice();
+        let utf16_chars = Box::into_raw(utf16_boxed).cast::<u16>();
+        let callbacks = unsafe {
+            CreateJSExternalStringCallbacks(
+                &EXTERNAL_STRING_CALLBACKS_TRAPS,
+                str_len as *mut c_void,
+            )
+        };
+        rooted!(&in(context) let utf16_jsstr = unsafe { JS_NewExternalUCString(
+            context,
+            utf16_chars,
+            str_len,
+            callbacks
+        )});
+        group.throughput(Throughput::Bytes((str_len * 2) as u64));
+        group.bench_with_input(
+            BenchmarkId::new(variant_name, str_len),
+            &utf16_jsstr,
+            |b, js_str| {
+                b.iter(|| {
+                    unsafe { jsstr_to_string(context, NonNull::new(js_str.get()).unwrap()) };
+                })
+            },
+        );
+    }
 }
 
 static EXTERNAL_STRING_CALLBACKS_TRAPS: JSExternalStringCallbacksTraps =
