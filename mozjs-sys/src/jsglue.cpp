@@ -30,6 +30,7 @@
 #include "js/Wrapper.h"
 #include "js/experimental/CompileScript.h"
 #include "js/experimental/JitInfo.h"
+#include "js/experimental/JSStencil.h"
 #include "js/experimental/TypedData.h"
 #include "js/friend/DumpFunctions.h"
 #include "js/friend/ErrorMessages.h"
@@ -795,6 +796,28 @@ JS::ReadOnlyCompileOptions* NewCompileOptions(JSContext* aCx, const char* aFile,
   }
 
   return owned;
+}
+
+/// Caller needs to free the buffer which is a C buffer
+JS::TranscodeResult EncodeStencil_C(JSContext* cx, JS::Stencil* stencil, uint8_t** output_buffer, uint32_t* length) {
+    JS::TranscodeBuffer buffer;
+    JS::TranscodeResult result =  JS::EncodeStencil(cx, stencil, buffer);
+    uint32_t new_length = buffer.length();
+    unsigned char* new_buffer = buffer.extractOrCopyRawBuffer();
+    output_buffer = &new_buffer;
+    length = &new_length;
+    return result;
+}
+
+JS::TranscodeResult DecodeStencil_C(JSContext* cx, uint8_t* data, uint32_t length, JS::Stencil** stencilOut) {
+    JS::DecodeOptions options;
+    JS::TranscodeRange range(data, length);
+    return JS::DecodeStencil(cx, options, range, stencilOut);
+}
+
+
+void FreeTranscodeBuffer_C(uint8_t** buffer, size_t length) {
+    mozilla::MallocAllocPolicy().free_(buffer, length);
 }
 
 JS::OwningCompileOptions* OwningCompileOptions_for_fc(
