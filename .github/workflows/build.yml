@@ -44,7 +44,7 @@ jobs:
           python-version: "3.13"
       - name: Install deps
         run: |
-          brew install llvm yasm
+          brew install llvm@22 yasm
       - uses: dtolnay/rust-toolchain@master
         id: toolchain
         with:
