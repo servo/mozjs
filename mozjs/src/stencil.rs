@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+use std::mem::MaybeUninit;
 use std::ptr;
 use std::slice;
 
@@ -15,12 +16,7 @@ pub fn encode_stencil(cx: &mut JSContext, stencil: &mut JS::Stencil) -> Result<V
     let mut length = 0;
 
     unsafe {
-        let result = EncodeStencil_C(
-            cx.ptr.as_ptr(),
-            std::ptr::from_mut(stencil),
-            mozjs_buffer,
-            &raw mut length,
-        );
+        let result = EncodeStencil_C(cx.ptr.as_ptr(), stencil, mozjs_buffer, &raw mut length);
 
         if result != JS::TranscodeResult::Ok {
             return Err(());
@@ -35,20 +31,19 @@ pub fn encode_stencil(cx: &mut JSContext, stencil: &mut JS::Stencil) -> Result<V
     Ok(vec)
 }
 
-pub fn decode_stencil(cx: &JSContext, buffer: &Vec<u8>) -> Result<Stencil, ()> {
-    let stencil = ptr::null_mut();
+pub fn decode_stencil(cx: &JSContext, mut buffer: Vec<u8>) -> Result<Stencil, ()> {
+    let mut stencil = MaybeUninit::uninit();
     let result = unsafe {
         DecodeStencil_C(
             cx.ptr.as_ptr(),
             buffer.as_mut_ptr(),
             buffer.len().try_into().unwrap(),
-            &raw mut stencil,
+            stencil.as_mut_ptr(),
         )
     };
     if result != JS::TranscodeResult::Ok {
         return Err(());
     }
-    let stencil = unsafe { Stencil::from_raw(*stencil) };
 
-    Ok(stencil)
+    Ok(unsafe { Stencil::from_raw(stencil.assume_init()) })
 }

@@ -809,10 +809,15 @@ JS::TranscodeResult EncodeStencil_C(JSContext* cx, JS::Stencil* stencil, uint8_t
     return result;
 }
 
-JS::TranscodeResult DecodeStencil_C(JSContext* cx, uint8_t* data, uint32_t length, JS::Stencil** stencilOut) {
+JS::TranscodeResult DecodeStencil_C(JSContext* cx, uint8_t* data, uint32_t length, already_AddRefed<JS::Stencil>* outStencil) {
     JS::DecodeOptions options;
     JS::TranscodeRange range(data, length);
-    return JS::DecodeStencil(cx, options, range, stencilOut);
+
+    JS::Stencil** stencil;
+    JS::TranscodeResult result = JS::DecodeStencil(cx, options, range, stencil);
+    auto stencil_refed = already_AddRefed(*stencil);
+    *outStencil = std::move(stencil_refed);
+    return result;
 }
 
 
