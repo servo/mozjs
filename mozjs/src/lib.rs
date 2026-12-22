@@ -56,6 +56,7 @@ pub mod gc;
 pub mod offthread;
 pub mod panic;
 pub mod realm;
+pub mod stencil;
 pub mod typedarray;
 
 pub use crate::consts::*;
