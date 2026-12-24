@@ -619,7 +619,13 @@ pub unsafe fn jsstr_to_string(cx: &crate::context::JSContext, jsstr: NonNull<JSS
     let chars = unsafe { JS_GetTwoByteStringCharsAndLength(cx, jsstr.as_ptr(), &mut length) };
     assert!(!chars.is_null());
     let char_vec = unsafe { slice::from_raw_parts(chars, length as usize) };
-    String::from_utf16_lossy(char_vec)
+    // `convert_utf16_to_utf8` needs a destination at least three times the source length.
+    let mut utf8_bytes = vec![0; char_vec.len() * 3];
+    let real_size = encoding_rs::mem::convert_utf16_to_utf8(char_vec, utf8_bytes.as_mut_slice());
+    utf8_bytes.truncate(real_size);
+
+    // Safety: convert_utf16_to_utf8 writes valid UTF-8, replacing unpaired surrogates.
+    unsafe { String::from_utf8_unchecked(utf8_bytes) }
 }
 
 // https://heycam.github.io/webidl/#es-USVString
