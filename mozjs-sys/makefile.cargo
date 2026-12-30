@@ -195,10 +195,19 @@ else ifeq ($(MSYSTEM),MINGW64)
 
 endif
 
+# docs.rs builds are offline, so we can't download the prebuilt artifact and building
+# spidermonkey from source is too resource intensive. Luckily we don't need to
+# and running just the (pre-)export targets is sufficient, since docs.rs doesn't
+# need the build to link. These two steps are sufficient for bindgen to succeed
+# which allows the docs build to complete.
+ifneq (,$(DOCS_RS))
+        SM_TARGETS := pre-export export
+endif
+
 .PHONY : all maybe-configure
 
 all: maybe-configure
-	$(MAKE) -f Makefile
+	$(MAKE) -f Makefile $(SM_TARGETS)
 
 # Only touch and run configure if we need to, to avoid unnecessary rebuilds.
 # The second two time checks handle the case of configure.in and configure having
